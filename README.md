@@ -207,4 +207,4 @@ Feel free to use, modify, and improve it for personal or educational purposes.
 
 ## 👨‍💻 Author
 
-Developed with ❤️ as a modern digital banking interface showcasing responsive web design, fintech-inspired UI/UX, and front-end development skills.
+Developed with ❤️ SEIF EDDINE BELMOKHTAR
