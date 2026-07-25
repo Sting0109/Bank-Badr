@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BADR Bank — Digital Banking Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT & RESET
+============================================================ */
+:root {
+  --bg:        #050b18;
+  --bg2:       #080f20;
+  --card:      rgba(255,255,255,0.038);
+  --cardh:     rgba(255,255,255,0.065);
+  --border:    rgba(255,255,255,0.075);
+  --borderG:   rgba(0,210,255,0.35);
+  --accent:    #00d4ff;
+  --accentD:   #0088bb;
+  --purple:    #7c5cbf;
+  --gold:      #f0c040;
+  --green:     #22c55e;
+  --red:       #ef4444;
+  --orange:    #f97316;
+  --txt:       #ddeeff;
+  --txt2:      #6a8faa;
+  --txt3:      #283d52;
+  --sidebar:   260px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:var(--txt3);border-radius:4px;}
+button{font-family:'Cairo',sans-serif;}
+input,select,textarea{font-family:'Cairo',sans-serif;}
+
+/* ============================================================
+   ANIMATED BACKGROUND
+============================================================ */
+#bg-layer{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+#bg-layer::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 90% 60% at 10% 40%,rgba(0,150,220,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 70% 50% at 90% 10%,rgba(124,92,191,.09) 0%,transparent 50%),
+    radial-gradient(ellipse 50% 70% at 55% 100%,rgba(0,40,90,.18) 0%,transparent 60%);
+}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;
+  animation:orbDrift linear infinite;
+}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(0,180,255,.13),transparent 70%);top:-120px;left:-120px;animation-duration:22s;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(124,92,191,.11),transparent 70%);bottom:-80px;right:25%;animation-duration:28s;animation-direction:reverse;}
+.orb3{width:250px;height:250px;background:radial-gradient(circle,rgba(0,210,255,.09),transparent 70%);top:45%;right:-60px;animation-duration:19s;}
+@keyframes orbDrift{
+  0%,100%{transform:translate(0,0);}
+  33%{transform:translate(25px,-18px);}
+  66%{transform:translate(-18px,12px);}
+}
+.grid-bg{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,210,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,210,255,.035) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+
+/* ============================================================
+   PAGE SHELL
+============================================================ */
+#app{
+  position:relative;z-index:1;
+  display:flex;min-height:100vh;
+}
+
+/* ============================================================
+   SIDEBAR
+============================================================ */
+#sidebar{
+  width:var(--sidebar);
+  background:rgba(8,15,32,.88);
+  backdrop-filter:blur(24px);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;right:0;bottom:0;
+  z-index:200;
+  transition:transform .3s ease;
+}
+.sb-logo{
+  padding:26px 22px 24px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:13px;
+  cursor:pointer;
+}
+.sb-logo-icon{
+  width:46px;height:46px;
+  background:linear-gradient(135deg,var(--accent),#0055ee);
+  border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  box-shadow:0 0 24px rgba(0,210,255,.28);
+  flex-shrink:0;
+}
+.sb-logo-name{font-size:19px;font-weight:900;letter-spacing:2.5px;}
+.sb-logo-sub{font-size:9.5px;color:var(--accent);font-family:'Space Mono',monospace;letter-spacing:1.5px;margin-top:2px;}
+
+.sb-nav{flex:1;padding:18px 0;overflow-y:auto;}
+.sb-sec{
+  padding:10px 22px 5px;
+  font-size:9.5px;color:var(--txt3);
+  letter-spacing:2px;text-transform:uppercase;
+}
+.sb-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 22px;
+  cursor:pointer;
+  color:var(--txt2);font-size:14px;font-weight:500;
+  position:relative;transition:all .2s;
+  border:none;background:none;width:100%;text-align:right;
+}
+.sb-item:hover{background:rgba(0,210,255,.06);color:var(--txt);}
+.sb-item.active{background:rgba(0,210,255,.1);color:var(--accent);}
+.sb-item.active::before{
+  content:'';position:absolute;
+  right:0;top:6px;bottom:6px;width:3px;
+  background:var(--accent);border-radius:3px 0 0 3px;
+  box-shadow:0 0 10px var(--accent);
+}
+.sb-icon{font-size:18px;width:22px;text-align:center;}
+.sb-badge{
+  margin-right:auto;
+  background:var(--red);color:#fff;
+  font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;
+}
+
+.sb-user{
+  padding:18px 22px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+.sb-avatar{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--purple),var(--accent));
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;flex-shrink:0;
+}
+.sb-uname{font-size:13px;font-weight:700;}
+.sb-urole{font-size:10.5px;color:var(--txt3);margin-top:1px;}
+
+/* Mobile sidebar toggle */
+#sb-toggle{
+  display:none;
+  position:fixed;top:18px;right:18px;z-index:300;
+  width:42px;height:42px;
+  background:rgba(8,15,32,.9);
+  border:1px solid var(--border);border-radius:11px;
+  align-items:center;justify-content:center;
+  font-size:20px;cursor:pointer;
+}
+
+/* ============================================================
+   MAIN CONTENT
+============================================================ */
+#main{
+  flex:1;
+  margin-right:var(--sidebar);
+  min-height:100vh;
+}
+
+/* ============================================================
+   AUTH PAGES
+============================================================ */
+#auth-wrap{
+  display:none;
+  width:100%;min-height:100vh;
+  flex-direction:row;
+}
+#auth-wrap.show{display:flex;}
+
+.auth-brand{
+  width:46%;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:60px 58px;
+  position:relative;
+}
+.auth-brand::after{
+  content:'';position:absolute;
+  top:0;left:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,rgba(0,210,255,.3) 30%,rgba(0,210,255,.3) 70%,transparent);
+}
+.ab-logo{display:flex;align-items:center;gap:14px;margin-bottom:56px;}
+.ab-logo-icon{
+  width:50px;height:50px;
+  background:linear-gradient(135deg,var(--accent),#0055ee);
+  border-radius:13px;
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 0 28px rgba(0,210,255,.28);
+}
+.ab-headline{font-size:42px;font-weight:900;line-height:1.22;margin-bottom:20px;}
+.ab-headline em{font-style:normal;color:var(--accent);position:relative;}
+.ab-headline em::after{
+  content:'';position:absolute;
+  bottom:2px;right:0;left:0;height:2px;
+  background:linear-gradient(to left,var(--accent),transparent);border-radius:2px;
+}
+.ab-desc{font-size:14.5px;color:var(--txt2);line-height:1.8;max-width:400px;margin-bottom:44px;}
+.ab-feats{display:flex;flex-direction:column;gap:13px;}
+.ab-feat{display:flex;align-items:center;gap:13px;}
+.ab-feat-icon{
+  width:37px;height:37px;background:var(--card);
+  border:1px solid var(--border);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.ab-feat-text{font-size:13.5px;color:var(--txt2);}
+.ab-feat-text strong{color:var(--txt);font-weight:600;}
+.ab-stats{
+  display:flex;gap:28px;margin-top:48px;padding-top:28px;
+  border-top:1px solid var(--border);
+}
+.ab-stat-val{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--accent);}
+.ab-stat-lbl{font-size:10.5px;color:var(--txt3);margin-top:3px;}
+
+.auth-form-panel{
+  width:54%;
+  display:flex;align-items:center;justify-content:center;
+  padding:40px 56px;overflow-y:auto;
+}
+.auth-box{width:100%;max-width:450px;animation:fadeUp .45s ease;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes scaleIn{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes bounceIn{0%,100%{transform:translateY(0);}40%{transform:translateY(-12px);}60%{transform:translateY(-6px);}}
+
+.auth-tabs{
+  display:flex;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:13px;padding:5px;margin-bottom:32px;
+}
+.auth-tab{
+  flex:1;padding:11px;text-align:center;
+  font-size:14.5px;font-weight:700;
+  cursor:pointer;border-radius:9px;color:var(--txt2);
+  transition:all .3s;user-select:none;
+}
+.auth-tab.active{
+  background:linear-gradient(135deg,rgba(0,210,255,.2),rgba(0,100,255,.15));
+  color:var(--accent);border:1px solid rgba(0,210,255,.25);
+  box-shadow:0 4px 18px rgba(0,210,255,.1);
+}
+
+.f-title{font-size:25px;font-weight:900;margin-bottom:5px;}
+.f-sub{font-size:13px;color:var(--txt2);margin-bottom:28px;}
+
+.f-section{display:none;}
+.f-section.active{display:block;animation:fadeUp .3s ease;}
+
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.field{margin-bottom:16px;position:relative;}
+.field label{display:block;font-size:11.5px;font-weight:600;color:var(--txt2);margin-bottom:7px;letter-spacing:.5px;}
+.input-wrap{position:relative;display:flex;align-items:center;}
+.inp-icon{position:absolute;right:13px;font-size:15px;color:var(--txt3);pointer-events:none;z-index:1;}
+.field input,.field select{
+  width:100%;background:rgba(255,255,255,.042);
+  border:1px solid var(--border);border-radius:11px;
+  padding:12px 40px 12px 13px;
+  font-size:14px;color:var(--txt);outline:none;
+  transition:all .22s;-webkit-appearance:none;
+}
+.field input::placeholder{color:var(--txt3);font-size:12.5px;}
+.field input:focus,.field select:focus{
+  border-color:var(--borderG);
+  background:rgba(0,210,255,.04);
+  box-shadow:0 0 0 3px rgba(0,210,255,.08);
+}
+.pass-eye{
+  position:absolute;left:13px;
+  background:none;border:none;cursor:pointer;
+  font-size:15px;color:var(--txt3);transition:color .2s;z-index:2;padding:3px;
+}
+.pass-eye:hover{color:var(--accent);}
+
+.strength-bars{display:flex;gap:4px;margin-top:7px;}
+.sbar{flex:1;height:3px;background:var(--border);border-radius:3px;transition:background .3s;}
+.sbar.w{background:var(--red);} .sbar.m{background:var(--gold);} .sbar.s{background:var(--green);}
+.slbl{font-size:10px;color:var(--txt3);margin-top:3px;}
+
+.acc-types{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px;}
+.acc-type{
+  background:var(--card);border:1px solid var(--border);border-radius:11px;
+  padding:13px 8px;text-align:center;cursor:pointer;transition:all .2s;user-select:none;
+}
+.acc-type:hover{border-color:rgba(0,210,255,.3);}
+.acc-type.sel{border-color:var(--accent);background:rgba(0,210,255,.08);box-shadow:0 0 14px rgba(0,210,255,.1);}
+.at-icon{font-size:21px;margin-bottom:5px;}
+.at-name{font-size:11px;font-weight:700;}
+.at-desc{font-size:10px;color:var(--txt3);margin-top:1px;}
+
+.check-row{display:flex;align-items:flex-start;gap:11px;margin-bottom:20px;}
+.check-row input[type=checkbox]{width:17px;height:17px;flex-shrink:0;margin-top:2px;accent-color:var(--accent);cursor:pointer;}
+.check-row label{font-size:12px;color:var(--txt2);cursor:pointer;line-height:1.5;}
+.check-row label a{color:var(--accent);text-decoration:none;}
+
+.btn{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--accent),#0066dd);
+  border:none;border-radius:13px;
+  font-size:15.5px;font-weight:900;color:#fff;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:all .3s;
+  box-shadow:0 8px 28px rgba(0,210,255,.2);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(0,210,255,.28);}
+.btn:active{transform:translateY(0);}
+.btn.loading{pointer-events:none;opacity:.8;color:transparent;}
+.btn.loading::after{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:21px;height:21px;
+  border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;animation:spin .8s linear infinite;
+}
+.btn.ghost{background:var(--card);border:1px solid var(--border);color:var(--txt2);box-shadow:none;}
+.btn.ghost:hover{background:var(--cardh);transform:translateY(-1px);}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+.divider{display:flex;align-items:center;gap:11px;margin:20px 0;}
+.div-line{flex:1;height:1px;background:var(--border);}
+.div-txt{font-size:11.5px;color:var(--txt3);}
+
+.soc-btns{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.soc-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:11px;background:var(--card);border:1px solid var(--border);
+  border-radius:11px;cursor:pointer;font-size:12.5px;color:var(--txt2);transition:all .2s;
+}
+.soc-btn:hover{background:var(--cardh);color:var(--txt);}
+
+.forgot-lnk{text-align:left;margin:-8px 0 16px;}
+.forgot-lnk a{font-size:12px;color:var(--accent);text-decoration:none;opacity:.8;}
+.forgot-lnk a:hover{opacity:1;text-decoration:underline;}
+
+.reg-steps{display:flex;align-items:center;margin-bottom:28px;}
+.rstep{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;}
+.rstep-circle{
+  width:30px;height:30px;border-radius:50%;
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:700;color:var(--txt3);
+  background:var(--card);transition:all .3s;position:relative;z-index:1;
+}
+.rstep.done .rstep-circle{background:var(--green);border-color:var(--green);color:#fff;}
+.rstep.active .rstep-circle{
+  background:linear-gradient(135deg,var(--accent),#0066dd);
+  border-color:var(--accent);color:#fff;box-shadow:0 0 14px rgba(0,210,255,.3);
+}
+.rstep-lbl{font-size:9.5px;color:var(--txt3);text-align:center;}
+.rstep.active .rstep-lbl{color:var(--accent);}
+.rstep.done .rstep-lbl{color:var(--green);}
+.rconn{flex:1;height:2px;background:var(--border);margin-bottom:16px;transition:background .3s;}
+.rconn.done{background:var(--green);}
+
+.f-error{font-size:10.5px;color:var(--red);margin-top:4px;display:none;}
+.field.err input{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.04);}
+.field.err .f-error{display:block;}
+
+.alert{padding:11px 15px;border-radius:9px;font-size:12.5px;margin-bottom:18px;display:none;align-items:center;gap:9px;}
+.alert.show{display:flex;}
+.alert.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#fca5a5;}
+.alert.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#86efac;}
+
+/* OTP */
+.otp-wrap{display:none;text-align:center;animation:fadeUp .35s ease;}
+.otp-wrap.show{display:block;}
+.otp-emoji{font-size:54px;display:block;margin-bottom:14px;animation:bounceIn 1s ease;}
+.otp-title{font-size:21px;font-weight:900;margin-bottom:7px;}
+.otp-sub{font-size:13px;color:var(--txt2);margin-bottom:28px;line-height:1.65;}
+.otp-inputs{display:flex;gap:11px;justify-content:center;margin-bottom:22px;direction:ltr;}
+.otp-in{
+  width:50px;height:58px;background:var(--card);
+  border:1px solid var(--border);border-radius:11px;
+  font-size:23px;font-weight:700;font-family:'Space Mono',monospace;
+  color:var(--accent);text-align:center;outline:none;transition:all .2s;
+}
+.otp-in:focus{border-color:var(--accent);background:rgba(0,210,255,.06);box-shadow:0 0 0 3px rgba(0,210,255,.1);}
+.otp-resend{font-size:12.5px;color:var(--txt2);margin-top:14px;}
+.otp-resend a{color:var(--accent);cursor:pointer;}
+
+/* Success */
+.success-wrap{display:none;text-align:center;padding:36px 0;animation:fadeUp .4s ease;}
+.success-wrap.show{display:block;}
+.succ-icon{
+  width:76px;height:76px;
+  background:rgba(34,197,94,.14);border:2px solid rgba(34,197,94,.38);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:34px;margin:0 auto 22px;animation:scaleIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+.succ-title{font-size:23px;font-weight:900;margin-bottom:9px;color:var(--green);}
+.succ-sub{font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:28px;}
+
+/* ============================================================
+   DASHBOARD LAYOUT
+============================================================ */
+#dashboard-wrap{display:none;}
+#dashboard-wrap.show{display:block;}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:28px 32px 0;margin-bottom:24px;
+}
+.page-title{font-size:22px;font-weight:900;}
+.page-sub{font-size:12.5px;color:var(--txt2);margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.tb-btn{
+  width:38px;height:38px;
+  background:var(--card);border:1px solid var(--border);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:17px;color:var(--txt2);transition:all .2s;position:relative;
+}
+.tb-btn:hover{border-color:var(--accent);color:var(--accent);}
+.notif-dot{
+  position:absolute;top:7px;left:7px;
+  width:7px;height:7px;
+  background:var(--red);border-radius:50%;
+  border:2px solid var(--bg);animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.35);opacity:.7;}}
+
+.page-content{padding:0 32px 32px;}
+
+/* Balance hero */
+.balance-hero{
+  background:linear-gradient(135deg,rgba(0,210,255,.1),rgba(124,92,191,.1));
+  border:1px solid rgba(0,210,255,.18);
+  border-radius:18px;padding:28px 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;overflow:hidden;margin-bottom:22px;
+}
+.balance-hero::before{
+  content:'';position:absolute;top:-40%;right:-8%;
+  width:280px;height:280px;
+  background:radial-gradient(circle,rgba(0,210,255,.09),transparent 70%);pointer-events:none;
+}
+.bal-lbl{font-size:12.5px;color:var(--txt2);margin-bottom:7px;}
+.bal-amount{font-size:40px;font-weight:900;font-family:'Space Mono',monospace;letter-spacing:-1px;}
+.bal-amount span{font-size:18px;color:var(--accent);margin-right:5px;}
+.bal-change{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:12.5px;color:var(--green);
+  background:rgba(34,197,94,.1);padding:3px 10px;border-radius:20px;margin-top:7px;
+}
+.bal-cards{display:flex;gap:18px;}
+.mini-stat{
+  text-align:center;padding:14px 20px;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:13px;
+}
+.mini-stat-val{font-size:18px;font-weight:700;font-family:'Space Mono',monospace;}
+.mini-stat-lbl{font-size:10.5px;color:var(--txt2);margin-top:3px;}
+
+/* Stat cards */
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.scard{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;
+  transition:all .3s;cursor:pointer;
+}
+.scard:hover{background:var(--cardh);border-color:var(--borderG);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.3);}
+.scard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.scard-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;}
+.trend{font-size:10.5px;padding:3px 8px;border-radius:20px;font-weight:700;}
+.up{background:rgba(34,197,94,.14);color:var(--green);}
+.dn{background:rgba(239,68,68,.14);color:var(--red);}
+.scard-val{font-size:24px;font-weight:900;font-family:'Space Mono',monospace;margin-bottom:3px;}
+.scard-lbl{font-size:11.5px;color:var(--txt2);}
+
+/* Grid 2 col */
+.grid2{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-bottom:22px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+
+/* Cards */
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;}
+.pcard-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.pcard-title{font-size:15px;font-weight:700;}
+.pcard-sub{font-size:11.5px;color:var(--txt2);margin-top:2px;}
+.sec-link{font-size:11.5px;color:var(--accent);cursor:pointer;opacity:.8;}
+.sec-link:hover{opacity:1;text-decoration:underline;}
+
+/* Chart bars */
+.chart-bars{
+  display:flex;align-items:flex-end;gap:10px;
+  height:140px;padding:0 6px;
+  border-bottom:1px solid var(--border);margin-bottom:9px;
+}
+.bar-grp{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;}
+.bar-pair{width:100%;display:flex;justify-content:center;gap:3px;align-items:flex-end;}
+.bar{width:9px;border-radius:3px 3px 0 0;transition:height .6s ease;cursor:pointer;}
+.bar:hover{filter:brightness(1.3);}
+.bar.inc{background:var(--accent);}
+.bar.exp{background:rgba(239,68,68,.65);}
+.chart-legend{display:flex;gap:14px;margin-top:10px;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--txt2);}
+.leg-dot{width:9px;height:9px;border-radius:50%;}
+
+.chart-tabs{display:flex;gap:6px;}
+.ctab{
+  padding:5px 13px;border-radius:7px;font-size:11.5px;cursor:pointer;
+  color:var(--txt2);background:transparent;border:1px solid var(--border);transition:all .2s;
+}
+.ctab.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
+
+/* Quick actions */
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px;}
+.qa-btn{
+  background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;
+  padding:13px 6px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.qa-btn:hover{background:rgba(0,210,255,.08);border-color:rgba(0,210,255,.3);}
+.qa-icon{font-size:21px;margin-bottom:5px;}
+.qa-lbl{font-size:10.5px;color:var(--txt2);}
+
+/* Transactions */
+.tx-item{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 0;border-bottom:1px solid rgba(255,255,255,.04);
+  transition:all .2s;cursor:pointer;
+}
+.tx-item:last-child{border-bottom:none;}
+.tx-item:hover{padding-right:5px;}
+.tx-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.tx-info{flex:1;}
+.tx-name{font-size:13px;font-weight:600;}
+.tx-date{font-size:11px;color:var(--txt3);margin-top:2px;}
+.tx-amt{font-size:13.5px;font-weight:700;font-family:'Space Mono',monospace;}
+.tx-amt.cr{color:var(--green);}
+.tx-amt.dr{color:var(--red);}
+
+/* Virtual card */
+.vcard{
+  background:linear-gradient(135deg,#0a1628,#1a0a38);
+  border:1px solid rgba(124,92,191,.38);border-radius:18px;
+  padding:22px;position:relative;overflow:hidden;
+  aspect-ratio:1.6/1;display:flex;flex-direction:column;justify-content:space-between;
+}
+.vcard::before{content:'';position:absolute;top:-30%;right:-15%;width:190px;height:190px;background:radial-gradient(circle,rgba(124,92,191,.28),transparent 70%);}
+.vcard::after{content:'';position:absolute;bottom:-18%;left:-8%;width:150px;height:150px;background:radial-gradient(circle,rgba(0,210,255,.14),transparent 70%);}
+.vc-chip{font-size:27px;}
+.vc-num{font-family:'Space Mono',monospace;font-size:15px;letter-spacing:2.5px;color:rgba(255,255,255,.82);position:relative;z-index:1;}
+.vc-bot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;}
+.vc-holder{font-size:12.5px;font-weight:700;letter-spacing:.8px;}
+.vc-exp{font-size:10.5px;color:rgba(255,255,255,.55);margin-top:2px;}
+
+/* Loan simulator */
+.loan-card{
+  background:linear-gradient(135deg,rgba(124,92,191,.14),rgba(5,11,24,.8));
+  border:1px solid rgba(124,92,191,.28);border-radius:18px;padding:24px;
+}
+.slider-grp{margin-bottom:18px;}
+.slider-header{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12.5px;}
+.slider-val{font-family:'Space Mono',monospace;color:var(--accent);font-weight:700;}
+input[type=range]{
+  width:100%;height:4px;border-radius:2px;
+  background:var(--border);outline:none;-webkit-appearance:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 9px rgba(0,210,255,.5);cursor:pointer;
+}
+.loan-result{
+  background:rgba(0,210,255,.07);border:1px solid rgba(0,210,255,.18);
+  border-radius:13px;padding:18px;text-align:center;margin-top:18px;
+}
+.loan-monthly{font-size:30px;font-weight:900;font-family:'Space Mono',monospace;color:var(--accent);}
+.loan-mlbl{font-size:11.5px;color:var(--txt2);margin-top:3px;}
+.loan-break{display:flex;justify-content:space-around;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.lb-val{font-size:13.5px;font-weight:700;font-family:'Space Mono',monospace;}
+.lb-lbl{font-size:10px;color:var(--txt3);margin-top:2px;}
+
+/* Categories */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:7px;}
+.cat-item{
+  background:var(--card);border:1px solid var(--border);border-radius:11px;
+  padding:13px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.cat-item:hover{border-color:var(--borderG);}
+.cat-icon{font-size:22px;margin-bottom:5px;}
+.cat-name{font-size:10.5px;color:var(--txt2);}
+.cat-amt{font-size:12.5px;font-weight:700;margin-top:3px;font-family:'Space Mono',monospace;}
+.prog-bar{height:3px;background:rgba(255,255,255,.06);border-radius:3px;margin-top:7px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width 1.2s ease;}
+
+/* Notifications */
+.notif-list{display:flex;flex-direction:column;gap:9px;}
+.notif-item{
+  display:flex;gap:11px;padding:13px;
+  background:var(--card);border:1px solid var(--border);border-radius:11px;
+  cursor:pointer;transition:all .2s;
+}
+.notif-item:hover{border-color:var(--borderG);}
+.notif-item.unread{border-right:3px solid var(--accent);}
+.notif-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.notif-txt{font-size:12px;line-height:1.5;}
+.notif-time{font-size:10px;color:var(--txt3);margin-top:3px;}
+
+/* ============================================================
+   TRANSACTIONS PAGE
+============================================================ */
+.filter-bar{
+  display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;
+}
+.filter-input{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:10px 16px;font-size:13px;color:var(--txt);outline:none;
+  font-family:'Cairo',sans-serif;transition:all .2s;
+}
+.filter-input:focus{border-color:var(--borderG);}
+.filter-input::placeholder{color:var(--txt3);}
+.filter-select{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;font-size:13px;color:var(--txt);outline:none;cursor:pointer;
+  font-family:'Cairo',sans-serif;-webkit-appearance:none;
+}
+
+.tx-table{width:100%;border-collapse:collapse;}
+.tx-table th{
+  text-align:right;padding:12px 16px;
+  font-size:11px;font-weight:700;color:var(--txt3);
+  letter-spacing:1.5px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+}
+.tx-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.035);font-size:13.5px;}
+.tx-table tr:hover td{background:rgba(255,255,255,.025);}
+.tx-table tr:last-child td{border-bottom:none;}
+.tx-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.tx-tag.dep{background:rgba(34,197,94,.12);color:var(--green);}
+.tx-tag.ret{background:rgba(239,68,68,.12);color:var(--red);}
+.tx-tag.vir{background:rgba(0,210,255,.12);color:var(--accent);}
+
+.pagination{display:flex;align-items:center;gap:8px;margin-top:20px;justify-content:center;}
+.pg-btn{
+  width:34px;height:34px;background:var(--card);
+  border:1px solid var(--border);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:13px;color:var(--txt2);transition:all .2s;
+}
+.pg-btn:hover,.pg-btn.active{background:rgba(0,210,255,.12);border-color:var(--accent);color:var(--accent);}
+
+/* ============================================================
+   LOANS PAGE
+============================================================ */
+.loan-hero{
+  background:linear-gradient(135deg,rgba(124,92,191,.15),rgba(0,210,255,.08));
+  border:1px solid rgba(124,92,191,.25);
+  border-radius:18px;padding:28px 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:22px;
+}
+.loan-items{display:flex;flex-direction:column;gap:14px;}
+.loan-item{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:20px;display:flex;align-items:center;gap:18px;
+  transition:all .25s;cursor:pointer;
+}
+.loan-item:hover{background:var(--cardh);border-color:var(--borderG);}
+.loan-item-icon{
+  width:50px;height:50px;background:rgba(124,92,191,.15);
+  border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.loan-item-info{flex:1;}
+.loan-item-name{font-size:14.5px;font-weight:700;}
+.loan-item-detail{font-size:12px;color:var(--txt2);margin-top:3px;}
+.loan-item-right{text-align:left;}
+.loan-prog-track{height:5px;background:rgba(255,255,255,.07);border-radius:5px;margin-top:8px;overflow:hidden;width:120px;}
+.loan-prog-fill{height:100%;border-radius:5px;background:linear-gradient(to left,var(--accent),var(--purple));}
+.loan-status{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700;display:inline-block;margin-bottom:5px;}
+.ls-active{background:rgba(34,197,94,.12);color:var(--green);}
+.ls-pending{background:rgba(240,192,64,.12);color:var(--gold);}
+.ls-closed{background:rgba(107,114,128,.12);color:#9ca3af;}
+
+/* ============================================================
+   CARDS PAGE
+============================================================ */
+.cards-grid-page{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px;}
+.card-big{
+  background:linear-gradient(135deg,#0a1628,#1c0a3e);
+  border:1px solid rgba(124,92,191,.35);border-radius:20px;
+  padding:26px;position:relative;overflow:hidden;
+  min-height:200px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.card-big::before{content:'';position:absolute;top:-25%;right:-10%;width:220px;height:220px;background:radial-gradient(circle,rgba(124,92,191,.25),transparent 70%);}
+.card-big::after{content:'';position:absolute;bottom:-15%;left:-5%;width:160px;height:160px;background:radial-gradient(circle,rgba(0,210,255,.12),transparent 70%);}
+.card-big.gold-card{background:linear-gradient(135deg,#1a1200,#2d1f00);border-color:rgba(240,192,64,.35);}
+.card-big.gold-card::before{background:radial-gradient(circle,rgba(240,192,64,.2),transparent 70%);}
+.cb-chip{font-size:28px;position:relative;z-index:1;}
+.cb-num{font-family:'Space Mono',monospace;font-size:15px;letter-spacing:2.5px;color:rgba(255,255,255,.8);position:relative;z-index:1;}
+.cb-bot{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;}
+.cb-holder{font-size:12.5px;font-weight:700;letter-spacing:.8px;}
+.cb-exp{font-size:10.5px;color:rgba(255,255,255,.5);margin-top:2px;}
+.cb-net{font-size:26px;}
+.cb-type-badge{
+  position:absolute;top:20px;left:20px;z-index:2;
+  font-size:10px;font-weight:700;letter-spacing:1.5px;
+  padding:4px 10px;border-radius:20px;
+}
+.badge-prem{background:rgba(0,210,255,.2);color:var(--accent);border:1px solid rgba(0,210,255,.3);}
+.badge-gold{background:rgba(240,192,64,.2);color:var(--gold);border:1px solid rgba(240,192,64,.3);}
+
+.card-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:22px;}
+.ca-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:13px;
+  padding:16px 10px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.ca-btn:hover{background:var(--cardh);border-color:var(--borderG);transform:translateY(-2px);}
+.ca-icon{font-size:24px;margin-bottom:7px;}
+.ca-lbl{font-size:12px;color:var(--txt2);}
+
+/* ============================================================
+   PROFILE PAGE
+============================================================ */
+.profile-hero{
+  background:linear-gradient(135deg,rgba(0,210,255,.08),rgba(124,92,191,.1));
+  border:1px solid rgba(0,210,255,.15);border-radius:18px;
+  padding:28px 32px;display:flex;align-items:center;gap:24px;margin-bottom:22px;
+}
+.profile-avatar-big{
+  width:80px;height:80px;
+  background:linear-gradient(135deg,var(--purple),var(--accent));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:900;flex-shrink:0;
+  box-shadow:0 0 24px rgba(0,210,255,.2);
+}
+.profile-name{font-size:22px;font-weight:900;}
+.profile-email{font-size:13px;color:var(--txt2);margin-top:3px;}
+.profile-since{font-size:11.5px;color:var(--txt3);margin-top:5px;}
+.profile-badges{display:flex;gap:9px;margin-top:12px;}
+.pbadge{
+  font-size:11px;padding:4px 11px;border-radius:20px;font-weight:700;
+}
+.pbadge.prem{background:rgba(0,210,255,.12);color:var(--accent);border:1px solid rgba(0,210,255,.2);}
+.pbadge.ver{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2);}
+
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.profile-section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;}
+.ps-title{font-size:14.5px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:9px;}
+.profile-field{margin-bottom:16px;}
+.pf-label{font-size:11px;font-weight:600;color:var(--txt3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px;}
+.pf-value{font-size:14px;color:var(--txt);}
+.pf-input{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:10px;padding:11px 13px;font-size:13.5px;color:var(--txt);
+  outline:none;font-family:'Cairo',sans-serif;transition:all .2s;
+}
+.pf-input:focus{border-color:var(--borderG);}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-info{font-size:13.5px;}
+.toggle-sub{font-size:11.5px;color:var(--txt2);margin-top:2px;}
+.toggle{
+  width:44px;height:24px;background:var(--txt3);border-radius:24px;
+  position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;
+}
+.toggle.on{background:var(--accent);}
+.toggle::after{
+  content:'';position:absolute;top:3px;right:3px;
+  width:18px;height:18px;background:#fff;border-radius:50%;
+  transition:transform .3s;
+}
+.toggle.on::after{transform:translateX(-20px);}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media(max-width:900px){
+  :root{--sidebar:0px;}
+  #sidebar{transform:translateX(100%);}
+  #sidebar.open{transform:translateX(0);}
+  #sb-toggle{display:flex;}
+  #main{margin-right:0;}
+  .auth-brand{display:none;}
+  .auth-form-panel{width:100%;padding:32px 22px;}
+  .balance-hero{flex-direction:column;gap:18px;align-items:flex-start;}
+  .cards4{grid-template-columns:repeat(2,1fr);}
+  .grid2{grid-template-columns:1fr;}
+  .grid3{grid-template-columns:1fr;}
+  .cards-grid-page{grid-template-columns:1fr;}
+  .profile-grid{grid-template-columns:1fr;}
+  .topbar{padding:18px 18px 0;}
+  .page-content{padding:0 18px 24px;}
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div id="bg-layer">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="grid-bg"></div>
+</div>
+
+<!-- MOBILE SIDEBAR TOGGLE -->
+<div id="sb-toggle" onclick="toggleSidebar()">☰</div>
+
+<div id="app">
+
+  <!-- ============================================================
+       SIDEBAR
+  ============================================================ -->
+  <aside id="sidebar">
+    <div class="sb-logo" onclick="navigate('dashboard')">
+      <div class="sb-logo-icon">🏦</div>
+      <div>
+        <div class="sb-logo-name">BADR</div>
+        <div class="sb-logo-sub">DIGITAL BANKING</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-sec">الرئيسية</div>
+      <button class="sb-item active" id="nav-dashboard" onclick="navigate('dashboard')">
+        <span class="sb-icon">⊞</span> لوحة التحكم
+      </button>
+      <button class="sb-item" id="nav-accounts" onclick="navigate('accounts')">
+        <span class="sb-icon">💳</span> حساباتي
+      </button>
+
+      <div class="sb-sec">الخدمات</div>
+      <button class="sb-item" id="nav-transactions" onclick="navigate('transactions')">
+        <span class="sb-icon">↔</span> العمليات
+        <span class="sb-badge">47</span>
+      </button>
+      <button class="sb-item" id="nav-loans" onclick="navigate('loans')">
+        <span class="sb-icon">🏛</span> القروض
+      </button>
+      <button class="sb-item" id="nav-cards" onclick="navigate('cards')">
+        <span class="sb-icon">🃏</span> بطاقاتي
+      </button>
+
+      <div class="sb-sec">الحساب</div>
+      <button class="sb-item" id="nav-profile" onclick="navigate('profile')">
+        <span class="sb-icon">👤</span> الملف الشخصي
+      </button>
+      <button class="sb-item" onclick="logout()">
+        <span class="sb-icon">🔒</span> تسجيل الخروج
+      </button>
+    </nav>
+
+    <div class="sb-user">
+      <div class="sb-avatar">أح</div>
+      <div>
+        <div class="sb-uname">DJMEL GHARBI</div>
+        <div class="sb-urole">حساب Premium ⭐</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MAIN
+  ============================================================ -->
+  <div id="main">
+
+    <!-- ======================================================
+         AUTH WRAP
+    ====================================================== -->
+    <div id="auth-wrap" class="show">
+      <div class="auth-brand">
+        <div class="ab-logo">
+          <div class="ab-logo-icon">🏦</div>
+          <div>
+            <span style="font-size:20px;font-weight:900;letter-spacing:2.5px;display:block">BADR</span>
+            <span style="font-size:9.5px;color:var(--accent);font-family:'Space Mono',monospace;letter-spacing:1.5px;display:block;margin-top:2px">DIGITAL BANKING · الجزائر</span>
+          </div>
+        </div>
+        <div class="ab-headline">بنكك في<br><em>جيبك دائماً</em></div>
+        <p class="ab-desc">منصة بنكية رقمية متكاملة — تحويلات فورية، تحليل ذكي للمصاريف، وإدارة كاملة لأموالك في أي وقت ومن أي مكان.</p>
+        <div class="ab-feats">
+          <div class="ab-feat"><div class="ab-feat-icon">🔒</div><div class="ab-feat-text"><strong>أمان بنكي حقيقي</strong> — تشفير SSL 256-bit</div></div>
+          <div class="ab-feat"><div class="ab-feat-icon">⚡</div><div class="ab-feat-text"><strong>تحويلات فورية</strong> — داخلية وخارجية في ثوانٍ</div></div>
+          <div class="ab-feat"><div class="ab-feat-icon">📊</div><div class="ab-feat-text"><strong>تحليل ذكي</strong> — تتبع مصاريفك تلقائياً</div></div>
+          <div class="ab-feat"><div class="ab-feat-icon">🎯</div><div class="ab-feat-text"><strong>قروض بسيطة</strong> — طلب وموافقة سريعة</div></div>
+        </div>
+        <div class="ab-stats">
+          <div><div class="ab-stat-val">+850K</div><div class="ab-stat-lbl">عميل نشط</div></div>
+          <div><div class="ab-stat-val">24/7</div><div class="ab-stat-lbl">دعم مستمر</div></div>
+          <div><div class="ab-stat-val">99.9%</div><div class="ab-stat-lbl">وقت التشغيل</div></div>
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="auth-box">
+          <div class="auth-tabs" id="auth-tabs">
+            <div class="auth-tab active" onclick="authTab('login')">🔑 تسجيل الدخول</div>
+            <div class="auth-tab" onclick="authTab('register')">✨ حساب جديد</div>
+          </div>
+
+          <!-- LOGIN -->
+          <div class="f-section active" id="f-login">
+            <div class="f-title">مرحباً بعودتك</div>
+            <div class="f-sub">أدخل بياناتك للوصول إلى حسابك — جرب: <span style="color:var(--accent);font-family:'Space Mono',monospace;font-size:11px">demo@badr.dz</span></div>
+            <div class="alert err" id="login-err"><span>⚠️</span><span>البريد أو كلمة المرور غير صحيحة</span></div>
+            <div class="field" id="fe-email">
+              <label>البريد الإلكتروني</label>
+              <div class="input-wrap">
+                <input type="email" id="l-email" placeholder="example@gmail.com" oninput="clrErr('fe-email')" onkeydown="if(event.key==='Enter')doLogin()">
+                <span class="inp-icon">📧</span>
+              </div>
+              <div class="f-error">أدخل بريداً صحيحاً</div>
+            </div>
+            <div class="field" id="fe-pass">
+              <label>كلمة المرور</label>
+              <div class="input-wrap">
+                <input type="password" id="l-pass" placeholder="••••••••" oninput="clrErr('fe-pass')" onkeydown="if(event.key==='Enter')doLogin()">
+                <span class="inp-icon">🔒</span>
+                <button class="pass-eye" onclick="togPass('l-pass',this)" tabindex="-1">👁</button>
+              </div>
+              <div class="f-error">كلمة المرور قصيرة</div>
+            </div>
+            <div class="forgot-lnk"><a href="#">نسيت كلمة المرور؟</a></div>
+            <button class="btn" id="login-btn" onclick="doLogin()">تسجيل الدخول</button>
+            <div class="divider"><div class="div-line"></div><div class="div-txt">أو ادخل عبر</div><div class="div-line"></div></div>
+            <div class="soc-btns">
+              <div class="soc-btn">🌐 Google</div>
+              <div class="soc-btn">📱 Face ID</div>
+            </div>
+          </div>
+
+          <!-- REGISTER -->
+          <div class="f-section" id="f-register">
+            <div class="reg-steps">
+              <div class="rstep active" id="rs1"><div class="rstep-circle" id="rc1">1</div><div class="rstep-lbl">المعلومات</div></div>
+              <div class="rconn" id="rconn1"></div>
+              <div class="rstep" id="rs2"><div class="rstep-circle" id="rc2">2</div><div class="rstep-lbl">الحساب</div></div>
+              <div class="rconn" id="rconn2"></div>
+              <div class="rstep" id="rs3"><div class="rstep-circle" id="rc3">3</div><div class="rstep-lbl">التحقق</div></div>
+            </div>
+
+            <!-- Step 1 -->
+            <div id="reg-s1">
+              <div class="f-title">إنشاء حساب</div>
+              <div class="f-sub">أدخل معلوماتك الشخصية</div>
+              <div class="input-row">
+                <div class="field" id="fe-nom"><label>الاسم</label><div class="input-wrap"><input type="text" id="r-nom" placeholder="DJMEL" oninput="clrErr('fe-nom')"><span class="inp-icon">👤</span></div><div class="f-error">أدخل اسمك</div></div>
+                <div class="field" id="fe-pre"><label>اللقب</label><div class="input-wrap"><input type="text" id="r-pre" placeholder="GHARBI" oninput="clrErr('fe-pre')"><span class="inp-icon">👤</span></div><div class="f-error">أدخل لقبك</div></div>
+              </div>
+              <div class="field" id="fe-rem"><label>البريد الإلكتروني</label><div class="input-wrap"><input type="email" id="r-email" placeholder="ahmed@gmail.com" oninput="clrErr('fe-rem')"><span class="inp-icon">📧</span></div><div class="f-error">أدخل بريداً صحيحاً</div></div>
+              <div class="field" id="fe-phn"><label>رقم الهاتف</label><div class="input-wrap"><input type="tel" id="r-phone" placeholder="0551 23 45 67" oninput="clrErr('fe-phn')"><span class="inp-icon">📱</span></div><div class="f-error">أدخل رقماً صحيحاً</div></div>
+              <div class="field" id="fe-rpw"><label>كلمة المرور</label><div class="input-wrap"><input type="password" id="r-pass" placeholder="••••••••" oninput="chkStr(this.value);clrErr('fe-rpw')"><span class="inp-icon">🔒</span><button class="pass-eye" onclick="togPass('r-pass',this)" tabindex="-1">👁</button></div>
+              <div class="strength-bars"><div class="sbar" id="sb1"></div><div class="sbar" id="sb2"></div><div class="sbar" id="sb3"></div><div class="sbar" id="sb4"></div></div>
+              <div class="slbl" id="sblbl">أدخل كلمة المرور</div>
+              <div class="f-error">8 أحرف على الأقل</div></div>
+              <button class="btn" onclick="rStep2()">التالي ←</button>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="reg-s2" style="display:none">
+              <div class="f-title">نوع الحساب</div>
+              <div class="f-sub">اختر نوع الحساب المناسب</div>
+              <div class="acc-types">
+                <div class="acc-type sel" onclick="selAcc(this)"><div class="at-icon">💳</div><div class="at-name">جاري</div><div class="at-desc">يومي</div></div>
+                <div class="acc-type" onclick="selAcc(this)"><div class="at-icon">💰</div><div class="at-name">توفير</div><div class="at-desc">فوائد شهرية</div></div>
+                <div class="acc-type" onclick="selAcc(this)"><div class="at-icon">🏆</div><div class="at-name">Premium</div><div class="at-desc">مزايا VIP</div></div>
+              </div>
+              <div class="field"><label>الولاية</label><div class="input-wrap"><select id="r-wil" style="color:var(--txt2)"><option value="">اختر الولاية...</option><option>الجزائر العاصمة</option><option>وهران</option><option>قسنطينة</option><option>عنابة</option><option>سطيف</option><option>بسكرة</option><option>تلمسان</option><option>باتنة</option><option>بجاية</option><option>تيزي وزو</option><option>أخرى</option></select><span class="inp-icon">📍</span></div></div>
+              <div class="check-row"><input type="checkbox" id="terms" checked><label for="terms">أوافق على <a href="#">شروط الاستخدام</a> و<a href="#">سياسة الخصوصية</a></label></div>
+              <div style="display:flex;gap:11px">
+                <button class="btn ghost" style="flex:0 0 100px" onclick="rBack1()">← رجوع</button>
+                <button class="btn" onclick="rStep3()">إرسال الرمز ←</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OTP -->
+          <div class="otp-wrap" id="otp-wrap">
+            <span class="otp-emoji">📲</span>
+            <div class="otp-title">التحقق من هويتك</div>
+            <div class="otp-sub">أرسلنا رمز تحقق مكون من 6 أرقام<br>إلى هاتفك <strong id="otp-ph">0551 ●● ●● ●●</strong></div>
+            <div class="otp-inputs">
+              <input class="otp-in" maxlength="1" type="text" inputmode="numeric">
+              <input class="otp-in" maxlength="1" type="text" inputmode="numeric">
+              <input class="otp-in" maxlength="1" type="text" inputmode="numeric">
+              <input class="otp-in" maxlength="1" type="text" inputmode="numeric">
+              <input class="otp-in" maxlength="1" type="text" inputmode="numeric">
+              <input class="otp-in" maxlength="1" type="text" inputmode="numeric">
+            </div>
+            <button class="btn" onclick="verOTP()">تحقق من الرمز ✓</button>
+            <div class="otp-resend">لم تستقبل الرمز؟ <a id="resend-a" onclick="resendOTP()">إعادة الإرسال</a><span id="resend-t" style="color:var(--txt3)"> (30s)</span></div>
+          </div>
+
+          <!-- SUCCESS -->
+          <div class="success-wrap" id="succ-wrap">
+            <div class="succ-icon">✓</div>
+            <div class="succ-title">تم إنشاء حسابك!</div>
+            <div class="succ-sub">مرحباً بك في BADR Bank 🎉<br>حسابك البنكي جاهز. يمكنك البدء الآن.</div>
+            <button class="btn" onclick="enterApp()">الذهاب إلى لوحة التحكم →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         DASHBOARD WRAP (all pages)
+    ====================================================== -->
+    <div id="dashboard-wrap">
+
+      <!-- ==================== DASHBOARD ==================== -->
+      <div id="page-dashboard">
+        <div class="topbar">
+          <div>
+            <div class="page-title">مرحباً، DJAMEL 👋</div>
+            <div class="page-sub" id="today-date">الاثنين، 21 أبريل 2026</div>
+          </div>
+          <div class="topbar-right">
+            <div class="tb-btn">🔔<div class="notif-dot"></div></div>
+            <div class="tb-btn">💬</div>
+            <div class="tb-btn">🔍</div>
+          </div>
+        </div>
+        <div class="page-content">
+          <!-- Balance hero -->
+          <div class="balance-hero">
+            <div>
+              <div class="bal-lbl">إجمالي الرصيد</div>
+              <div class="bal-amount"><span>DA</span>847,520.00</div>
+              <div class="bal-change">▲ +12.4% هذا الشهر</div>
+            </div>
+            <div class="bal-cards">
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--green)">DA 125,000</div><div class="mini-stat-lbl">إجمالي الإيداعات</div></div>
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--red)">DA 43,200</div><div class="mini-stat-lbl">إجمالي المصاريف</div></div>
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--gold)">DA 250,000</div><div class="mini-stat-lbl">قرض نشط</div></div>
+            </div>
+          </div>
+
+          <!-- Stat cards -->
+          <div class="cards4">
+            <div class="scard"><div class="scard-top"><div class="scard-icon" style="background:rgba(0,210,255,.1)">💳</div><span class="trend up">▲ 8%</span></div><div class="scard-val" style="color:var(--accent)">3</div><div class="scard-lbl">حسابات نشطة</div></div>
+            <div class="scard"><div class="scard-top"><div class="scard-icon" style="background:rgba(34,197,94,.1)">↕</div><span class="trend up">▲ 24%</span></div><div class="scard-val" style="color:var(--green)">47</div><div class="scard-lbl">عملية هذا الشهر</div></div>
+            <div class="scard"><div class="scard-top"><div class="scard-icon" style="background:rgba(239,68,68,.1)">📤</div><span class="trend dn">▼ 5%</span></div><div class="scard-val" style="color:var(--red)">12,800</div><div class="scard-lbl">تحويلات صادرة DA</div></div>
+            <div class="scard"><div class="scard-top"><div class="scard-icon" style="background:rgba(240,192,64,.1)">⭐</div><span class="trend up">▲ 150</span></div><div class="scard-val" style="color:var(--gold)">1,240</div><div class="scard-lbl">نقاط المكافآت</div></div>
+          </div>
+
+          <!-- Grid 2 col -->
+          <div class="grid2">
+            <!-- Chart -->
+            <div class="pcard">
+              <div class="pcard-h">
+                <div><div class="pcard-title">تحليل الدخل والمصاريف</div><div class="pcard-sub">آخر 7 أشهر</div></div>
+                <div class="chart-tabs">
+                  <div class="ctab active" onclick="selCtab(this)">شهري</div>
+                  <div class="ctab" onclick="selCtab(this)">أسبوعي</div>
+                  <div class="ctab" onclick="selCtab(this)">سنوي</div>
+                </div>
+              </div>
+              <div class="chart-bars" id="chart-bars"></div>
+              <div style="display:flex;justify-content:space-between;padding:0 6px;">
+                <span style="font-size:9.5px;color:var(--txt3)">أكتوبر</span><span style="font-size:9.5px;color:var(--txt3)">نوفمبر</span><span style="font-size:9.5px;color:var(--txt3)">ديسمبر</span><span style="font-size:9.5px;color:var(--txt3)">يناير</span><span style="font-size:9.5px;color:var(--txt3)">فبراير</span><span style="font-size:9.5px;color:var(--txt3)">مارس</span><span style="font-size:9.5px;color:var(--txt3)">أبريل</span>
+              </div>
+              <div class="chart-legend">
+                <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div>الدخل</div>
+                <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>المصاريف</div>
+              </div>
+              <div class="qa-grid">
+                <div class="qa-btn"><div class="qa-icon">💸</div><div class="qa-lbl">إيداع</div></div>
+                <div class="qa-btn"><div class="qa-icon">📤</div><div class="qa-lbl">سحب</div></div>
+                <div class="qa-btn" onclick="navigate('transactions')"><div class="qa-icon">↔</div><div class="qa-lbl">تحويل</div></div>
+                <div class="qa-btn"><div class="qa-icon">📱</div><div class="qa-lbl">QR Pay</div></div>
+              </div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="pcard">
+              <div class="pcard-h">
+                <div><div class="pcard-title">آخر العمليات</div><div class="pcard-sub">5 عمليات أخيرة</div></div>
+                <span class="sec-link" onclick="navigate('transactions')">عرض الكل</span>
+              </div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(34,197,94,.1)">📥</div><div class="tx-info"><div class="tx-name">راتب شهر أبريل</div><div class="tx-date">اليوم — 09:00</div></div><div class="tx-amt cr">+85,000</div></div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(239,68,68,.1)">🛒</div><div class="tx-info"><div class="tx-name">سوبرماركت Uno</div><div class="tx-date">أمس — 18:30</div></div><div class="tx-amt dr">-4,200</div></div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(0,210,255,.1)">↔</div><div class="tx-info"><div class="tx-name">تحويل لـ كريم منصور</div><div class="tx-date">20 أبريل — 14:15</div></div><div class="tx-amt dr">-10,000</div></div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(240,192,64,.1)">⛽</div><div class="tx-info"><div class="tx-name">محطة وقود Naftal</div><div class="tx-date">19 أبريل — 08:00</div></div><div class="tx-amt dr">-3,500</div></div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(34,197,94,.1)">📥</div><div class="tx-info"><div class="tx-name">استرداد تأمين</div><div class="tx-date">18 أبريل — 11:45</div></div><div class="tx-amt cr">+18,000</div></div>
+            </div>
+          </div>
+
+          <!-- Bottom 3 col -->
+          <div class="grid3">
+            <!-- Virtual card -->
+            <div>
+              <div class="pcard-h" style="margin-bottom:12px"><div class="pcard-title">بطاقتي الافتراضية</div><span class="sec-link" onclick="navigate('cards')">إدارة البطاقات</span></div>
+              <div class="vcard">
+                <div class="vc-chip">💳</div>
+                <div class="vc-num">4847  ••••  ••••  2091</div>
+                <div class="vc-bot"><div><div class="vc-holder">DJAMEL GHARBI</div><div class="vc-exp">EXP 08/28 · CVV •••</div></div><div style="font-size:26px">🏦</div></div>
+              </div>
+            </div>
+
+            <!-- Loan sim -->
+            <div class="loan-card">
+              <div class="pcard-h" style="margin-bottom:18px"><div><div class="pcard-title">محاكاة القرض</div><div class="pcard-sub">احسب قسطك الشهري</div></div><span>💰</span></div>
+              <div class="slider-grp">
+                <div class="slider-header"><span style="color:var(--txt2);font-size:12px">مبلغ القرض</span><span class="slider-val" id="la-val">500,000 DA</span></div>
+                <input type="range" id="la" min="50000" max="5000000" step="50000" value="500000" oninput="calcLoan()">
+              </div>
+              <div class="slider-grp">
+                <div class="slider-header"><span style="color:var(--txt2);font-size:12px">المدة</span><span class="slider-val" id="ld-val">36 شهر</span></div>
+                <input type="range" id="ld" min="6" max="120" step="6" value="36" oninput="calcLoan()">
+              </div>
+              <div class="loan-result">
+                <div class="loan-mlbl">القسط الشهري</div>
+                <div class="loan-monthly" id="lm-pay">15,724 DA</div>
+                <div class="loan-break">
+                  <div class="lb-val" id="lt-pay">566,064</div><div class="lb-lbl">إجمالي DA</div>
+                  <div style="width:1px;background:var(--border)"></div>
+                  <div class="lb-val" id="li-pay" style="color:var(--red)">66,064</div><div class="lb-lbl">فوائد DA</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Categories + notifications -->
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div class="pcard" style="padding:18px">
+                <div class="pcard-h" style="margin-bottom:10px"><div class="pcard-title" style="font-size:14px">تصنيف المصاريف</div></div>
+                <div class="cat-grid">
+                  <div class="cat-item"><div class="cat-icon">🍔</div><div class="cat-name">طعام</div><div class="cat-amt" style="color:var(--red)">12,400</div><div class="prog-bar"><div class="prog-fill" style="width:65%;background:var(--red)"></div></div></div>
+                  <div class="cat-item"><div class="cat-icon">🚗</div><div class="cat-name">نقل</div><div class="cat-amt" style="color:var(--accent)">8,700</div><div class="prog-bar"><div class="prog-fill" style="width:45%;background:var(--accent)"></div></div></div>
+                  <div class="cat-item"><div class="cat-icon">🛍</div><div class="cat-name">تسوق</div><div class="cat-amt" style="color:var(--purple)">15,200</div><div class="prog-bar"><div class="prog-fill" style="width:80%;background:var(--purple)"></div></div></div>
+                  <div class="cat-item"><div class="cat-icon">⚡</div><div class="cat-name">فواتير</div><div class="cat-amt" style="color:var(--gold)">4,800</div><div class="prog-bar"><div class="prog-fill" style="width:25%;background:var(--gold)"></div></div></div>
+                  <div class="cat-item"><div class="cat-icon">🏥</div><div class="cat-name">صحة</div><div class="cat-amt" style="color:var(--green)">2,100</div><div class="prog-bar"><div class="prog-fill" style="width:10%;background:var(--green)"></div></div></div>
+                  <div class="cat-item"><div class="cat-icon">📚</div><div class="cat-name">أخرى</div><div class="cat-amt" style="color:var(--txt2)">3,200</div><div class="prog-bar"><div class="prog-fill" style="width:15%;background:var(--txt2)"></div></div></div>
+                </div>
+              </div>
+              <div class="pcard" style="padding:18px">
+                <div class="pcard-h" style="margin-bottom:10px"><div class="pcard-title" style="font-size:14px">🔔 الإشعارات</div></div>
+                <div class="notif-list">
+                  <div class="notif-item unread"><div class="notif-icon" style="background:rgba(34,197,94,.14)">📥</div><div><div class="notif-txt">تم استقبال تحويل بقيمة <strong>85,000 DA</strong></div><div class="notif-time">منذ ساعتين</div></div></div>
+                  <div class="notif-item unread"><div class="notif-icon" style="background:rgba(239,68,68,.14)">⚠️</div><div><div class="notif-txt">رصيد حسابك انخفض عن 50,000 DA</div><div class="notif-time">أمس 20:15</div></div></div>
+                  <div class="notif-item"><div class="notif-icon" style="background:rgba(0,210,255,.14)">🏛</div><div><div class="notif-txt">تمت الموافقة على طلب قرضك</div><div class="notif-time">19 أبريل</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TRANSACTIONS ==================== -->
+      <div id="page-transactions" style="display:none">
+        <div class="topbar">
+          <div><div class="page-title">العمليات البنكية ↔</div><div class="page-sub">سجل كامل بكل تحركاتك المالية</div></div>
+          <div class="topbar-right"><div class="tb-btn">📥 استيراد</div></div>
+        </div>
+        <div class="page-content">
+          <!-- Summary -->
+          <div class="cards4" style="margin-bottom:18px">
+            <div class="scard"><div class="scard-top"><div class="scard-icon" style="background:rgba(34,197,94,.1)">📥</div></div><div class="scard-val" style="color:var(--green)">203,000</div><div class="scard-lbl">إجمالي الإيداعات DA</div></div>
+            <div class="scard"><div class="scard-top"><div class="scard-icon" style="background:rgba(239,68,68,.1)">📤</div></div><div class="scard-val" style="color:var(--red)">46,400</div><div class="scard-lbl">إجمالي السحوبات DA</div></div>
+            <div class="scard"><div class="scard-top"><div class="scard-icon" style="background:rgba(0,210,255,.1)">↔</div></div><div class="scard-val" style="color:var(--accent)">12,800</div><div class="scard-lbl">إجمالي التحويلات DA</div></div>
+            <div class="scard"><div class="scard-top"><div class="scard-icon" style="background:rgba(240,192,64,.1)">📊</div></div><div class="scard-val" style="color:var(--gold)">47</div><div class="scard-lbl">عدد العمليات</div></div>
+          </div>
+
+          <div class="pcard">
+            <div class="pcard-h">
+              <div><div class="pcard-title">سجل العمليات</div></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <input class="filter-input" placeholder="🔍 بحث..." style="width:180px">
+                <select class="filter-select"><option>كل العمليات</option><option>إيداع</option><option>سحب</option><option>تحويل</option></select>
+                <select class="filter-select"><option>كل الأشهر</option><option>أبريل 2026</option><option>مارس 2026</option></select>
+              </div>
+            </div>
+            <table class="tx-table">
+              <thead><tr><th>العملية</th><th>النوع</th><th>المبلغ DA</th><th>الحساب</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+              <tbody id="tx-tbody"></tbody>
+            </table>
+            <div class="pagination" id="tx-pages"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== ACCOUNTS ==================== -->
+      <div id="page-accounts" style="display:none">
+        <div class="topbar">
+          <div><div class="page-title">حساباتي 💳</div><div class="page-sub">إدارة حساباتك البنكية</div></div>
+          <div class="topbar-right"><button class="btn" style="width:auto;padding:10px 18px;font-size:13px" onclick="">+ حساب جديد</button></div>
+        </div>
+        <div class="page-content">
+          <div class="cards4">
+            <div class="scard" style="grid-column:span 2;background:linear-gradient(135deg,rgba(0,210,255,.1),rgba(0,50,150,.1));border-color:rgba(0,210,255,.2)">
+              <div class="scard-top"><div class="scard-icon" style="background:rgba(0,210,255,.14)">🏦</div><span class="trend up">نشط ✓</span></div>
+              <div class="scard-val" style="color:var(--accent)">612,520</div>
+              <div class="scard-lbl">حساب جاري — CCP 004-007-2091</div>
+            </div>
+            <div class="scard" style="background:linear-gradient(135deg,rgba(240,192,64,.08),rgba(100,60,0,.1));border-color:rgba(240,192,64,.2)">
+              <div class="scard-top"><div class="scard-icon" style="background:rgba(240,192,64,.14)">💰</div><span class="trend up">نشط ✓</span></div>
+              <div class="scard-val" style="color:var(--gold)">175,000</div>
+              <div class="scard-lbl">حساب توفير</div>
+            </div>
+            <div class="scard" style="background:linear-gradient(135deg,rgba(124,92,191,.1),rgba(60,0,100,.1));border-color:rgba(124,92,191,.2)">
+              <div class="scard-top"><div class="scard-icon" style="background:rgba(124,92,191,.14)">🏆</div><span class="trend up">Premium</span></div>
+              <div class="scard-val" style="color:var(--purple)">60,000</div>
+              <div class="scard-lbl">حساب استثمار</div>
+            </div>
+          </div>
+
+          <div class="grid2" style="margin-top:18px">
+            <div class="pcard">
+              <div class="pcard-h"><div class="pcard-title">تفاصيل الحساب الجاري</div></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:16px"><div style="font-size:10.5px;color:var(--txt3);margin-bottom:5px">رقم الحساب</div><div style="font-family:'Space Mono',monospace;font-size:13.5px">00 400 0720914</div></div>
+                <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:16px"><div style="font-size:10.5px;color:var(--txt3);margin-bottom:5px">RIB</div><div style="font-family:'Space Mono',monospace;font-size:13.5px">007 00400 07209</div></div>
+                <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:16px"><div style="font-size:10.5px;color:var(--txt3);margin-bottom:5px">نوع الحساب</div><div style="font-size:14px">جاري (بالدينار)</div></div>
+                <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:16px"><div style="font-size:10.5px;color:var(--txt3);margin-bottom:5px">تاريخ الفتح</div><div style="font-size:14px">15/03/2020</div></div>
+              </div>
+            </div>
+            <div class="pcard">
+              <div class="pcard-h"><div class="pcard-title">إجراءات سريعة</div></div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="qa-btn" style="display:flex;align-items:center;gap:12px;padding:14px;text-align:right"><span style="font-size:20px">📄</span><span style="font-size:13.5px">طباعة كشف الحساب</span></div>
+                <div class="qa-btn" style="display:flex;align-items:center;gap:12px;padding:14px;text-align:right"><span style="font-size:20px">🔗</span><span style="font-size:13.5px">ربط حساب آخر</span></div>
+                <div class="qa-btn" style="display:flex;align-items:center;gap:12px;padding:14px;text-align:right"><span style="font-size:20px">📊</span><span style="font-size:13.5px">تقرير شهري</span></div>
+                <div class="qa-btn" style="display:flex;align-items:center;gap:12px;padding:14px;text-align:right" onclick="navigate('transactions')"><span style="font-size:20px">↔</span><span style="font-size:13.5px">عرض كل العمليات</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== LOANS ==================== -->
+      <div id="page-loans" style="display:none">
+        <div class="topbar">
+          <div><div class="page-title">القروض 🏛</div><div class="page-sub">إدارة وطلب القروض البنكية</div></div>
+          <div class="topbar-right"><button class="btn" style="width:auto;padding:10px 18px;font-size:13px">+ طلب قرض جديد</button></div>
+        </div>
+        <div class="page-content">
+          <div class="loan-hero">
+            <div>
+              <div style="font-size:12.5px;color:var(--txt2);margin-bottom:7px">إجمالي القروض النشطة</div>
+              <div style="font-size:36px;font-weight:900;font-family:'Space Mono',monospace"><span style="font-size:16px;color:var(--purple)">DA </span>400,000</div>
+              <div style="font-size:12.5px;color:var(--txt2);margin-top:8px">قرضان نشطان · القسط الشهري الإجمالي: <strong style="color:var(--txt)">21,450 DA</strong></div>
+            </div>
+            <div style="display:flex;gap:16px">
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--green)">2</div><div class="mini-stat-lbl">قروض نشطة</div></div>
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--gold)">1</div><div class="mini-stat-lbl">قيد المعالجة</div></div>
+              <div class="mini-stat"><div class="mini-stat-val" style="color:var(--txt2)">3</div><div class="mini-stat-lbl">مغلقة</div></div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div>
+              <div class="pcard-h" style="margin-bottom:14px"><div class="pcard-title">قروضي</div></div>
+              <div class="loan-items">
+                <div class="loan-item">
+                  <div class="loan-item-icon">🏠</div>
+                  <div class="loan-item-info">
+                    <div class="loan-item-name">قرض سكني</div>
+                    <div class="loan-item-detail">مدة 120 شهر · تاريخ البدء: 01/2023</div>
+                    <div class="loan-prog-track"><div class="loan-prog-fill" style="width:18%"></div></div>
+                  </div>
+                  <div class="loan-item-right">
+                    <span class="loan-status ls-active">نشط</span>
+                    <div style="font-size:14px;font-weight:700;font-family:'Space Mono',monospace;color:var(--txt)">DA 250,000</div>
+                    <div style="font-size:11px;color:var(--txt2)">15,724 DA / شهر</div>
+                  </div>
+                </div>
+                <div class="loan-item">
+                  <div class="loan-item-icon">🚗</div>
+                  <div class="loan-item-info">
+                    <div class="loan-item-name">قرض سيارة</div>
+                    <div class="loan-item-detail">مدة 48 شهر · تاريخ البدء: 06/2024</div>
+                    <div class="loan-prog-track"><div class="loan-prog-fill" style="width:22%"></div></div>
+                  </div>
+                  <div class="loan-item-right">
+                    <span class="loan-status ls-active">نشط</span>
+                    <div style="font-size:14px;font-weight:700;font-family:'Space Mono',monospace;color:var(--txt)">DA 150,000</div>
+                    <div style="font-size:11px;color:var(--txt2)">5,726 DA / شهر</div>
+                  </div>
+                </div>
+                <div class="loan-item">
+                  <div class="loan-item-icon">💼</div>
+                  <div class="loan-item-info">
+                    <div class="loan-item-name">قرض تجاري</div>
+                    <div class="loan-item-detail">مدة 24 شهر · قيد المراجعة</div>
+                    <div class="loan-prog-track"><div class="loan-prog-fill" style="width:0%"></div></div>
+                  </div>
+                  <div class="loan-item-right">
+                    <span class="loan-status ls-pending">معلق</span>
+                    <div style="font-size:14px;font-weight:700;font-family:'Space Mono',monospace;color:var(--txt)">DA 100,000</div>
+                    <div style="font-size:11px;color:var(--txt2)">جارٍ المعالجة</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="loan-card">
+              <div class="pcard-h" style="margin-bottom:18px"><div><div class="pcard-title">محاكاة القرض</div><div class="pcard-sub">احسب قسطك</div></div><span>💰</span></div>
+              <div class="slider-grp">
+                <div class="slider-header"><span style="color:var(--txt2);font-size:12px">المبلغ</span><span class="slider-val" id="la2-val">500,000 DA</span></div>
+                <input type="range" id="la2" min="50000" max="5000000" step="50000" value="500000" oninput="calcLoan2()">
+              </div>
+              <div class="slider-grp">
+                <div class="slider-header"><span style="color:var(--txt2);font-size:12px">المدة</span><span class="slider-val" id="ld2-val">36 شهر</span></div>
+                <input type="range" id="ld2" min="6" max="120" step="6" value="36" oninput="calcLoan2()">
+              </div>
+              <div class="slider-grp">
+                <div class="slider-header"><span style="color:var(--txt2);font-size:12px">نسبة الفائدة</span><span class="slider-val" id="lr2-val">6.5%</span></div>
+                <input type="range" id="lr2" min="2" max="15" step="0.5" value="6.5" oninput="calcLoan2()">
+              </div>
+              <div class="loan-result">
+                <div class="loan-mlbl">القسط الشهري</div>
+                <div class="loan-monthly" id="lm2-pay">15,724 DA</div>
+                <div class="loan-break">
+                  <div><div class="lb-val" id="lt2-pay">566,064</div><div class="lb-lbl">الإجمالي DA</div></div>
+                  <div style="width:1px;background:var(--border)"></div>
+                  <div><div class="lb-val" id="li2-pay" style="color:var(--red)">66,064</div><div class="lb-lbl">الفوائد DA</div></div>
+                </div>
+              </div>
+              <button class="btn" style="margin-top:14px">تقديم طلب القرض →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== CARDS ==================== -->
+      <div id="page-cards" style="display:none">
+        <div class="topbar">
+          <div><div class="page-title">بطاقاتي 🃏</div><div class="page-sub">إدارة بطاقاتك البنكية</div></div>
+          <div class="topbar-right"><button class="btn" style="width:auto;padding:10px 18px;font-size:13px">+ بطاقة جديدة</button></div>
+        </div>
+        <div class="page-content">
+          <div class="cards-grid-page">
+            <div class="card-big">
+              <div class="cb-type-badge badge-prem">PREMIUM</div>
+              <div class="cb-chip">💳</div>
+              <div class="cb-num">4847  ••••  ••••  2091</div>
+              <div class="cb-bot"><div><div class="cb-holder">DJAMEL GHARBI</div><div class="cb-exp">EXP 08/28 · CVV •••</div></div><div class="cb-net">🏦</div></div>
+            </div>
+            <div class="card-big gold-card">
+              <div class="cb-type-badge badge-gold">GOLD</div>
+              <div class="cb-chip">🥇</div>
+              <div class="cb-num">5538  ••••  ••••  7744</div>
+              <div class="cb-bot"><div><div class="cb-holder">DJAMEL GHARBI</div><div class="cb-exp">EXP 12/27 · CVV •••</div></div><div class="cb-net">💛</div></div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <div class="ca-btn"><div class="ca-icon">🔒</div><div class="ca-lbl">إيقاف البطاقة</div></div>
+            <div class="ca-btn"><div class="ca-icon">📍</div><div class="ca-lbl">حد الإنفاق</div></div>
+            <div class="ca-btn"><div class="ca-icon">🔄</div><div class="ca-lbl">تجديد البطاقة</div></div>
+            <div class="ca-btn"><div class="ca-icon">🚫</div><div class="ca-lbl">إلغاء البطاقة</div></div>
+          </div>
+
+          <div class="grid2">
+            <div class="pcard">
+              <div class="pcard-h"><div class="pcard-title">مصاريف هذا الشهر</div></div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(239,68,68,.1)">🛒</div><div class="tx-info"><div class="tx-name">سوبرماركت Uno — بطاقة Premium</div><div class="tx-date">21 أبريل</div></div><div class="tx-amt dr">-4,200</div></div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(240,192,64,.1)">⛽</div><div class="tx-info"><div class="tx-name">Naftal — بطاقة Gold</div><div class="tx-date">19 أبريل</div></div><div class="tx-amt dr">-3,500</div></div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(0,210,255,.1)">🌐</div><div class="tx-info"><div class="tx-name">Djezzy — بطاقة Premium</div><div class="tx-date">18 أبريل</div></div><div class="tx-amt dr">-2,000</div></div>
+              <div class="tx-item"><div class="tx-icon" style="background:rgba(124,92,191,.1)">🍕</div><div class="tx-info"><div class="tx-name">Pizzeria Mario — بطاقة Gold</div><div class="tx-date">17 أبريل</div></div><div class="tx-amt dr">-1,800</div></div>
+            </div>
+            <div class="pcard">
+              <div class="pcard-h"><div class="pcard-title">حدود الإنفاق</div></div>
+              <div style="display:flex;flex-direction:column;gap:16px;margin-top:4px">
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px"><span>بطاقة Premium</span><span style="font-family:'Space Mono',monospace;color:var(--accent)">11,500 / 50,000</span></div><div class="prog-bar" style="height:8px"><div class="prog-fill" style="width:23%;background:var(--accent)"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px"><span>بطاقة Gold</span><span style="font-family:'Space Mono',monospace;color:var(--gold)">5,300 / 30,000</span></div><div class="prog-bar" style="height:8px"><div class="prog-fill" style="width:17%;background:var(--gold)"></div></div></div>
+                <div style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:14px;text-align:center">
+                  <div style="font-size:12px;color:var(--txt2)">إجمالي الإنفاق هذا الشهر</div>
+                  <div style="font-size:22px;font-weight:700;font-family:'Space Mono',monospace;color:var(--txt);margin-top:5px">16,800 DA</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PROFILE ==================== -->
+      <div id="page-profile" style="display:none">
+        <div class="topbar">
+          <div><div class="page-title">الملف الشخصي 👤</div><div class="page-sub">إدارة معلوماتك وإعدادات الحساب</div></div>
+          <div class="topbar-right"><button class="btn" style="width:auto;padding:10px 18px;font-size:13px">💾 حفظ التغييرات</button></div>
+        </div>
+        <div class="page-content">
+          <div class="profile-hero">
+            <div class="profile-avatar-big">أح</div>
+            <div>
+              <div class="profile-name">  DJMEL GHARBI</div>
+              <div class="profile-email">djamelgharbi@gmail.com</div>
+              <div class="profile-since">عميل منذ: مارس 2020 · 6 سنوات</div>
+              <div class="profile-badges">
+                <span class="pbadge prem">⭐ Premium</span>
+                <span class="pbadge ver">✓ موثق</span>
+              </div>
+            </div>
+            <div style="margin-right:auto;display:flex;gap:24px;text-align:center">
+              <div><div style="font-family:'Space Mono',monospace;font-size:22px;color:var(--accent)">3</div><div style="font-size:11px;color:var(--txt3)">حسابات</div></div>
+              <div><div style="font-family:'Space Mono',monospace;font-size:22px;color:var(--gold)">1,240</div><div style="font-size:11px;color:var(--txt3)">نقاط</div></div>
+              <div><div style="font-family:'Space Mono',monospace;font-size:22px;color:var(--green)">47</div><div style="font-size:11px;color:var(--txt3)">عملية</div></div>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <div class="profile-section">
+              <div class="ps-title">📋 المعلومات الشخصية</div>
+              <div class="input-row">
+                <div class="profile-field"><div class="pf-label">الاسم</div><input class="pf-input" value="DJMEL"></div>
+                <div class="profile-field"><div class="pf-label">اللقب</div><input class="pf-input" value="GHARBI"></div>
+              </div>
+              <div class="profile-field"><div class="pf-label">البريد الإلكتروني</div><input class="pf-input" value="ahmed.benyoucef@gmail.com" type="email"></div>
+              <div class="profile-field"><div class="pf-label">رقم الهاتف</div><input class="pf-input" value="0551 23 45 67" type="tel"></div>
+              <div class="input-row">
+                <div class="profile-field"><div class="pf-label">تاريخ الميلاد</div><input class="pf-input" value="15/06/1992"></div>
+                <div class="profile-field"><div class="pf-label">الولاية</div><input class="pf-input" value="الجزائر العاصمة"></div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div class="profile-section">
+                <div class="ps-title">🔐 الأمان وكلمة المرور</div>
+                <div class="profile-field"><div class="pf-label">كلمة المرور الحالية</div><input class="pf-input" type="password" placeholder="••••••••"></div>
+                <div class="profile-field"><div class="pf-label">كلمة المرور الجديدة</div><input class="pf-input" type="password" placeholder="••••••••"></div>
+                <button class="btn" style="padding:11px;font-size:13.5px;margin-top:4px">تغيير كلمة المرور</button>
+              </div>
+
+              <div class="profile-section">
+                <div class="ps-title">🔔 إعدادات الإشعارات</div>
+                <div class="toggle-row"><div><div class="toggle-info">إشعارات العمليات</div><div class="toggle-sub">عند كل عملية دخل أو خروج</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+                <div class="toggle-row"><div><div class="toggle-info">تنبيهات الرصيد</div><div class="toggle-sub">عند انخفاض الرصيد</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+                <div class="toggle-row"><div><div class="toggle-info">إشعارات البريد</div><div class="toggle-sub">ملخص شهري بالإيميل</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+                <div class="toggle-row"><div><div class="toggle-info">تحقق بخطوتين</div><div class="toggle-sub">OTP عند تسجيل الدخول</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end dashboard-wrap -->
+  </div><!-- end main -->
+</div><!-- end app -->
+
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+let currentPage = 'auth';
+let otpTimer;
+
+const txData = [
+  {name:'راتب شهر أبريل',type:'dep',amt:85000,acc:'جاري',date:'21/04/2026',status:'مكتمل'},
+  {name:'سوبرماركت Uno',type:'ret',amt:-4200,acc:'جاري',date:'20/04/2026',status:'مكتمل'},
+  {name:'تحويل لـ كريم منصور',type:'vir',amt:-10000,acc:'جاري',date:'20/04/2026',status:'مكتمل'},
+  {name:'محطة وقود Naftal',type:'ret',amt:-3500,acc:'Gold',date:'19/04/2026',status:'مكتمل'},
+  {name:'استرداد تأمين',type:'dep',amt:18000,acc:'جاري',date:'18/04/2026',status:'مكتمل'},
+  {name:'فاتورة Sonelgaz',type:'ret',amt:-6200,acc:'جاري',date:'17/04/2026',status:'مكتمل'},
+  {name:'تحويل وارد - سامي',type:'vir',amt:25000,acc:'جاري',date:'16/04/2026',status:'مكتمل'},
+  {name:'مطعم Le Gourmet',type:'ret',amt:-3800,acc:'Gold',date:'15/04/2026',status:'مكتمل'},
+  {name:'مكافأة سنوية',type:'dep',amt:50000,acc:'جاري',date:'14/04/2026',status:'مكتمل'},
+  {name:'اشتراك Djezzy',type:'ret',amt:-2000,acc:'Premium',date:'13/04/2026',status:'مكتمل'},
+  {name:'بيع استثمار',type:'dep',amt:15000,acc:'استثمار',date:'12/04/2026',status:'مكتمل'},
+  {name:'سوبرماركت BIM',type:'ret',amt:-5100,acc:'جاري',date:'11/04/2026',status:'مكتمل'},
+  {name:'تحويل لـ والدين',type:'vir',amt:-20000,acc:'جاري',date:'10/04/2026',status:'مكتمل'},
+  {name:'مصاريف طبية',type:'ret',amt:-8500,acc:'جاري',date:'09/04/2026',status:'مكتمل'},
+  {name:'دخل إيجار',type:'dep',amt:30000,acc:'توفير',date:'08/04/2026',status:'مكتمل'},
+];
+let txPage = 1;
+const txPerPage = 8;
+
+/* ============================================================
+   AUTH
+============================================================ */
+function authTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',i===(tab==='login'?0:1)));
+  document.getElementById('f-login').classList.toggle('active', tab==='login');
+  document.getElementById('f-register').classList.toggle('active', tab==='register');
+  document.getElementById('otp-wrap').classList.remove('show');
+  document.getElementById('succ-wrap').classList.remove('show');
+  document.getElementById('auth-tabs').style.display='flex';
+}
+
+function clrErr(id){ document.getElementById(id)?.classList.remove('err'); }
+function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function togPass(id,btn){
+  const i=document.getElementById(id);
+  i.type=i.type==='password'?'text':'password';
+  btn.textContent=i.type==='password'?'👁':'🙈';
+}
+
+function chkStr(v){
+  let s=0;
+  if(v.length>=8)s++; if(/[A-Z]/.test(v))s++; if(/[0-9]/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
+  ['sb1','sb2','sb3','sb4'].forEach((id,i)=>{
+    const b=document.getElementById(id); b.className='sbar';
+    if(i<s) b.classList.add(s<=1?'w':s<=2?'m':'s');
+  });
+  const lb=document.getElementById('sblbl');
+  lb.textContent=v.length===0?'أدخل كلمة المرور':['','ضعيفة 🔴','مقبولة 🟡','جيدة 🟢','ممتازة ✅'][s]||'';
+  lb.style.color=['','var(--red)','var(--gold)','var(--green)','var(--green)'][s]||'var(--txt3)';
+}
+
+function doLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  let ok=true;
+  document.getElementById('login-err').classList.remove('show');
+  if(!validEmail(email)){document.getElementById('fe-email').classList.add('err');ok=false;}
+  if(pass.length<4){document.getElementById('fe-pass').classList.add('err');ok=false;}
+  if(!ok)return;
+  const btn=document.getElementById('login-btn');
+  btn.classList.add('loading');
+  setTimeout(()=>{
+    btn.classList.remove('loading');
+    btn.textContent='تسجيل الدخول';
+    if(email==='demo@badr.dz'||true){ // allow any valid login for demo
+      enterApp();
+    } else {
+      document.getElementById('login-err').classList.add('show');
+    }
+  },1600);
+}
+
+function rStep2(){
+  const nom=document.getElementById('r-nom').value.trim();
+  const pre=document.getElementById('r-pre').value.trim();
+  const email=document.getElementById('r-email').value.trim();
+  const phone=document.getElementById('r-phone').value.trim();
+  const pass=document.getElementById('r-pass').value;
+  let ok=true;
+  if(!nom){document.getElementById('fe-nom').classList.add('err');ok=false;}
+  if(!pre){document.getElementById('fe-pre').classList.add('err');ok=false;}
+  if(!validEmail(email)){document.getElementById('fe-rem').classList.add('err');ok=false;}
+  if(phone.length<9){document.getElementById('fe-phn').classList.add('err');ok=false;}
+  if(pass.length<8){document.getElementById('fe-rpw').classList.add('err');ok=false;}
+  if(!ok)return;
+  document.getElementById('reg-s1').style.display='none';
+  document.getElementById('reg-s2').style.display='block';
+  setStep(1,'done'); setStep(2,'active');
+}
+
+function rBack1(){
+  document.getElementById('reg-s2').style.display='none';
+  document.getElementById('reg-s1').style.display='block';
+  setStep(1,'active'); setStep(2,'');
+}
+
+function rStep3(){
+  const ph=document.getElementById('r-phone').value.trim();
+  document.getElementById('otp-ph').textContent=`0●●● ●● ●● ${ph.slice(-4)}`;
+  document.getElementById('f-register').classList.remove('active');
+  document.getElementById('otp-wrap').classList.add('show');
+  document.getElementById('auth-tabs').style.display='none';
+  setStep(2,'done'); setStep(3,'active');
+  startOtpTimer(); setTimeout(()=>document.querySelector('.otp-in').focus(),100);
+}
+
+function setStep(n, state){
+  const el=document.getElementById(`rs${n}`);
+  const circ=document.getElementById(`rc${n}`);
+  el.className='rstep';
+  if(state==='done'){el.classList.add('done');circ.textContent='✓';}
+  else if(state==='active'){el.classList.add('active');circ.textContent=n;}
+  else circ.textContent=n;
+  if(n<3){
+    const conn=document.getElementById(`rconn${n}`);
+    conn.className='rconn'+(state==='done'?' done':'');
+  }
+}
+
+function selAcc(el){document.querySelectorAll('.acc-type').forEach(a=>a.classList.remove('sel'));el.classList.add('sel');}
+
+// OTP
+document.querySelectorAll('.otp-in').forEach((inp,i,arr)=>{
+  inp.addEventListener('keyup',e=>{
+    inp.value=inp.value.replace(/[^0-9]/g,'');
+    if(inp.value&&i<5)arr[i+1].focus();
+    if(e.key==='Backspace'&&!inp.value&&i>0)arr[i-1].focus();
+    if([...arr].every(x=>x.value.length===1))setTimeout(verOTP,300);
+  });
+});
+
+function verOTP(){
+  const inps=document.querySelectorAll('.otp-in');
+  const code=[...inps].map(x=>x.value).join('');
+  if(code.length<6)return;
+  inps.forEach(i=>{i.style.borderColor='var(--green)';i.style.color='var(--green)';});
+  clearInterval(otpTimer);
+  setTimeout(()=>{
+    document.getElementById('otp-wrap').classList.remove('show');
+    document.getElementById('succ-wrap').classList.add('show');
+  },600);
+}
+
+function resendOTP(){
+  document.querySelectorAll('.otp-in').forEach(i=>{i.value='';i.style.borderColor='';i.style.color='';});
+  document.querySelector('.otp-in').focus();
+  startOtpTimer();
+}
+
+function startOtpTimer(){
+  let s=30;
+  const lnk=document.getElementById('resend-a'),tmr=document.getElementById('resend-t');
+  lnk.style.opacity='.4';lnk.style.pointerEvents='none';tmr.style.display='inline';
+  clearInterval(otpTimer);
+  otpTimer=setInterval(()=>{
+    tmr.textContent=` (${--s}s)`;
+    if(s<=0){clearInterval(otpTimer);lnk.style.opacity='1';lnk.style.pointerEvents='auto';tmr.style.display='none';}
+  },1000);
+}
+
+function enterApp(){
+  document.getElementById('auth-wrap').classList.remove('show');
+  document.getElementById('auth-wrap').style.display='none';
+  document.getElementById('dashboard-wrap').classList.add('show');
+  document.getElementById('dashboard-wrap').style.display='block';
+  document.getElementById('sidebar').style.display='flex';
+  initDashboard();
+  navigate('dashboard');
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+function navigate(page){
+  // Hide all pages
+  ['dashboard','transactions','accounts','loans','cards','profile'].forEach(p=>{
+    const el=document.getElementById(`page-${p}`);
+    if(el) el.style.display='none';
+  });
+  // Update nav
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  const navEl=document.getElementById(`nav-${page}`);
+  if(navEl) navEl.classList.add('active');
+  // Show page
+  const pageEl=document.getElementById(`page-${page}`);
+  if(pageEl){pageEl.style.display='block';pageEl.style.animation='fadeUp .4s ease';}
+  // Page init
+  if(page==='transactions') initTx();
+  if(page==='loans') calcLoan2();
+  currentPage=page;
+  // Close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function logout(){
+  document.getElementById('dashboard-wrap').classList.remove('show');
+  document.getElementById('dashboard-wrap').style.display='none';
+  document.getElementById('auth-wrap').classList.add('show');
+  document.getElementById('auth-wrap').style.display='flex';
+  document.getElementById('sidebar').style.display='none';
+  authTab('login');
+}
+
+/* ============================================================
+   DASHBOARD INIT
+============================================================ */
+function initDashboard(){
+  // Date
+  const d=new Date();
+  const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  document.getElementById('today-date').textContent=`${days[d.getDay()]}، ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  // Chart
+  buildChart();
+  // Loan
+  calcLoan();
+}
+
+function buildChart(){
+  const data=[{i:90,e:55},{i:75,e:62},{i:110,e:48},{i:85,e:70},{i:95,e:40},{i:100,e:58},{i:125,e:43}];
+  const wrap=document.getElementById('chart-bars');
+  if(!wrap)return;
+  wrap.innerHTML='';
+  data.forEach(d=>{
+    const g=document.createElement('div');
+    g.className='bar-grp';
+    g.innerHTML=`<div class="bar-pair"><div class="bar inc" style="height:${d.i}px"></div><div class="bar exp" style="height:${d.e}px"></div></div>`;
+    wrap.appendChild(g);
+  });
+}
+
+function selCtab(el){
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ============================================================
+   LOAN CALCULATOR
+============================================================ */
+function calcLoan(){
+  const P=parseInt(document.getElementById('la')?.value||500000);
+  const n=parseInt(document.getElementById('ld')?.value||36);
+  const r=0.065/12;
+  document.getElementById('la-val').textContent=P.toLocaleString('ar-DZ')+' DA';
+  document.getElementById('ld-val').textContent=n+' شهر';
+  const m=r===0?P/n:(P*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+  const tp=m*n, ti=tp-P;
+  document.getElementById('lm-pay').textContent=Math.round(m).toLocaleString('ar-DZ')+' DA';
+  document.getElementById('lt-pay').textContent=Math.round(tp).toLocaleString('ar-DZ');
+  document.getElementById('li-pay').textContent=Math.round(ti).toLocaleString('ar-DZ');
+}
+
+function calcLoan2(){
+  const la2=document.getElementById('la2'),ld2=document.getElementById('ld2'),lr2=document.getElementById('lr2');
+  if(!la2)return;
+  const P=parseInt(la2.value), n=parseInt(ld2.value), rate=parseFloat(lr2.value);
+  const r=rate/100/12;
+  document.getElementById('la2-val').textContent=P.toLocaleString('ar-DZ')+' DA';
+  document.getElementById('ld2-val').textContent=n+' شهر';
+  document.getElementById('lr2-val').textContent=rate+'%';
+  const m=r===0?P/n:(P*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+  const tp=m*n, ti=tp-P;
+  document.getElementById('lm2-pay').textContent=Math.round(m).toLocaleString('ar-DZ')+' DA';
+  document.getElementById('lt2-pay').textContent=Math.round(tp).toLocaleString('ar-DZ');
+  document.getElementById('li2-pay').textContent=Math.round(ti).toLocaleString('ar-DZ');
+}
+
+/* ============================================================
+   TRANSACTIONS TABLE
+============================================================ */
+function initTx(){
+  renderTx(); renderPages();
+}
+
+function renderTx(){
+  const tbody=document.getElementById('tx-tbody');
+  if(!tbody)return;
+  const start=(txPage-1)*txPerPage, slice=txData.slice(start,start+txPerPage);
+  const typeLabel={dep:'إيداع',ret:'سحب',vir:'تحويل'};
+  const typeClass={dep:'dep',ret:'ret',vir:'vir'};
+  tbody.innerHTML=slice.map(tx=>`
+    <tr>
+      <td style="display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:15px">${tx.type==='dep'?'📥':tx.type==='ret'?'📤':'↔'}</div>
+        <span>${tx.name}</span>
+      </td>
+      <td><span class="tx-tag ${typeClass[tx.type]}">${typeLabel[tx.type]}</span></td>
+      <td class="tx-amt ${tx.amt>0?'cr':'dr'}" style="font-family:'Space Mono',monospace">${tx.amt>0?'+':''}${tx.amt.toLocaleString('ar-DZ')}</td>
+      <td style="color:var(--txt2)">${tx.acc}</td>
+      <td style="color:var(--txt2);font-family:'Space Mono',monospace;font-size:12px">${tx.date}</td>
+      <td><span style="color:var(--green);font-size:12px">✓ ${tx.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderPages(){
+  const wrap=document.getElementById('tx-pages');
+  if(!wrap)return;
+  const total=Math.ceil(txData.length/txPerPage);
+  let html='<div class="pg-btn" onclick="prevPg()">›</div>';
+  for(let i=1;i<=total;i++) html+=`<div class="pg-btn${i===txPage?' active':''}" onclick="goPage(${i})">${i}</div>`;
+  html+='<div class="pg-btn" onclick="nextPg()">‹</div>';
+  wrap.innerHTML=html;
+}
+
+function goPage(n){txPage=n;renderTx();renderPages();}
+function prevPg(){if(txPage<Math.ceil(txData.length/txPerPage)){txPage++;renderTx();renderPages();}}
+function nextPg(){if(txPage>1){txPage--;renderTx();renderPages();}}
+
+/* ============================================================
+   INITIAL STATE
+============================================================ */
+// Hide sidebar initially
+document.getElementById('sidebar').style.display='none';
+document.addEventListener('DOMContentLoaded', ()=>{
+  calcLoan();
+});
+calcLoan();
+</script>
+</body>
+</html>
